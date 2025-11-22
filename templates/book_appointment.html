@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}Book Appointment - MediCare{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="text-center mb-3">
+                        <i class="fas fa-user-md fa-3x text-primary"></i>
+                    </div>
+                    <h5 class="text-center">{{ doctor.user.full_name }}</h5>
+                    <p class="text-center text-primary">{{ doctor.specialization.name }}</p>
+                    <hr>
+                    <p><i class="fas fa-graduation-cap"></i> {{ doctor.qualification }}</p>
+                    <p><i class="fas fa-briefcase"></i> {{ doctor.experience_years }} years experience</p>
+                    <p><i class="fas fa-money-bill-wave"></i> PKR {{ doctor.consultation_fee }}</p>
+                    <p><i class="fas fa-clinic-medical"></i> {{ doctor.clinic_name }}</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-calendar-plus"></i> Book Appointment</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('book_appointment', doctor_id=doctor.id) }}">
+                        {{ form.hidden_tag() }}
+                        
+                        <div class="mb-3">
+                            {{ form.appointment_date.label(class="form-label") }}
+                            {{ form.appointment_date(class="form-control" + (" is-invalid" if form.appointment_date.errors else ""), min=((now or '')|string)[:10]) }}
+                            {% if form.appointment_date.errors %}
+                                <div class="invalid-feedback">{{ form.appointment_date.errors[0] }}</div>
+                            {% endif %}
+                            <small class="text-muted">Select a date for your appointment</small>
+                        </div>
+                        
+                        <div class="mb-3">
+                            {{ form.appointment_time.label(class="form-label") }}
+                            {{ form.appointment_time(class="form-control" + (" is-invalid" if form.appointment_time.errors else "")) }}
+                            {% if form.appointment_time.errors %}
+                                <div class="invalid-feedback">{{ form.appointment_time.errors[0] }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        {% if available_slots %}
+                        <div class="mb-3">
+                            <label class="form-label">Available Time Slots</label>
+                            <div class="available-slots">
+                                {% set days_dict = {} %}
+                                {% for slot in available_slots %}
+                                    {% if slot.day_of_week not in days_dict %}
+                                        {% set _ = days_dict.__setitem__(slot.day_of_week, []) %}
+                                    {% endif %}
+                                    {% set _ = days_dict[slot.day_of_week].append(slot) %}
+                                {% endfor %}
+                                
+                                {% for day in ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'] %}
+                                    {% if day in days_dict %}
+                                    <div class="mb-2">
+                                        <strong>{{ day|title }}:</strong>
+                                        {% for slot in days_dict[day] %}
+                                        <span class="badge bg-success me-1">{{ slot.start_time.strftime('%I:%M %p') }} - {{ slot.end_time.strftime('%I:%M %p') }}</span>
+                                        {% endfor %}
+                                    </div>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        <div class="mb-3">
+                            {{ form.symptoms.label(class="form-label") }}
+                            {{ form.symptoms(class="form-control", rows="4", placeholder="Please describe your symptoms or reason for consultation") }}
+                            {% if form.symptoms.errors %}
+                                <div class="invalid-feedback">{{ form.symptoms.errors[0] }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="alert alert-info">
+                            <strong>Consultation Fee:</strong> PKR {{ doctor.consultation_fee }}
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary btn-lg w-100">
+                            <i class="fas fa-check"></i> Confirm Appointment
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

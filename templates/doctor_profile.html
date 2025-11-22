@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block title %}{{ doctor.user.full_name }} - MediCare{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card shadow-sm mb-4">
+                <div class="card-body text-center">
+                    <div class="doctor-avatar-xl mb-3">
+                        <i class="fas fa-user-md fa-5x text-primary"></i>
+                    </div>
+                    <h4>{{ doctor.user.full_name }}</h4>
+                    <p class="text-primary">{{ doctor.specialization.name }}</p>
+                    <div class="rating mb-3">
+                        <i class="fas fa-star text-warning"></i> {{ "%.1f"|format(doctor.rating) }} ({{ doctor.total_reviews }} reviews)
+                    </div>
+                    {% if doctor.is_verified %}
+                    <span class="badge bg-success mb-3"><i class="fas fa-check-circle"></i> Verified</span>
+                    {% endif %}
+                    <hr>
+                    <p class="mb-1"><strong>Consultation Fee</strong></p>
+                    <h4 class="text-primary">PKR {{ doctor.consultation_fee }}</h4>
+                    {% if current_user.is_authenticated and current_user.role == 'patient' %}
+                    <a href="{{ url_for('book_appointment', doctor_id=doctor.id) }}" class="btn btn-primary w-100 mt-3">
+                        <i class="fas fa-calendar-plus"></i> Book Appointment
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h6 class="mb-0"><i class="fas fa-clinic-medical"></i> Clinic Information</h6>
+                </div>
+                <div class="card-body">
+                    <p><strong>{{ doctor.clinic_name }}</strong></p>
+                    <p class="text-muted"><i class="fas fa-map-marker-alt"></i> {{ doctor.clinic_address }}</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-8">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-info-circle"></i> About</h5>
+                </div>
+                <div class="card-body">
+                    <p>{{ doctor.about or 'No additional information provided' }}</p>
+                </div>
+            </div>
+            
+            <div class="card shadow-sm mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-user-graduate"></i> Qualifications & Experience</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Qualification:</strong> {{ doctor.qualification }}</p>
+                    <p><strong>Experience:</strong> {{ doctor.experience_years }} years</p>
+                    {% if doctor.pmdc_number %}
+                    <p><strong>PMDC Number:</strong> {{ doctor.pmdc_number }}</p>
+                    {% endif %}
+                    <p><strong>Total Patients Treated:</strong> {{ doctor.total_patients }}</p>
+                </div>
+            </div>
+            
+            <div class="card shadow-sm mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-clock"></i> Available Time Slots</h5>
+                </div>
+                <div class="card-body">
+                    {% if time_slots %}
+                        <div class="row">
+                            {% set days_dict = {} %}
+                            {% for slot in time_slots %}
+                                {% if slot.day_of_week not in days_dict %}
+                                    {% set _ = days_dict.__setitem__(slot.day_of_week, []) %}
+                                {% endif %}
+                                {% set _ = days_dict[slot.day_of_week].append(slot) %}
+                            {% endfor %}
+                            
+                            {% for day in ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'] %}
+                                {% if day in days_dict %}
+                                <div class="col-md-6 mb-3">
+                                    <h6>{{ day|title }}</h6>
+                                    {% for slot in days_dict[day] %}
+                                    <span class="badge bg-success me-2">{{ slot.start_time.strftime('%I:%M %p') }} - {{ slot.end_time.strftime('%I:%M %p') }}</span>
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted">No time slots available. Please contact the clinic.</p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-comments"></i> Patient Reviews ({{ reviews|length }})</h5>
+                </div>
+                <div class="card-body">
+                    {% if reviews %}
+                        {% for review in reviews %}
+                        <div class="review-item mb-3 pb-3 border-bottom">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <strong>{{ review.patient.user.full_name }}</strong>
+                                    <div class="rating">
+                                        {% for i in range(review.rating) %}
+                                        <i class="fas fa-star text-warning"></i>
+                                        {% endfor %}
+                                        {% for i in range(5 - review.rating) %}
+                                        <i class="far fa-star text-warning"></i>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                                <small class="text-muted">{{ review.created_at.strftime('%d %b %Y') }}</small>
+                            </div>
+                            <p class="mt-2">{{ review.comment }}</p>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted">No reviews yet</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

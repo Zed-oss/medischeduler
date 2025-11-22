@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Time Slots - MediCare{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h2 class="mb-4">Manage Availability</h2>
+    
+    <div class="row">
+        <div class="col-md-5">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-plus"></i> Add Time Slot</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('manage_timeslots') }}">
+                        {{ form.hidden_tag() }}
+                        
+                        <div class="mb-3">
+                            {{ form.day_of_week.label(class="form-label") }}
+                            {{ form.day_of_week(class="form-select") }}
+                        </div>
+                        
+                        <div class="mb-3">
+                            {{ form.start_time.label(class="form-label") }}
+                            {{ form.start_time(class="form-control") }}
+                        </div>
+                        
+                        <div class="mb-3">
+                            {{ form.end_time.label(class="form-label") }}
+                            {{ form.end_time(class="form-control") }}
+                        </div>
+                        
+                        <div class="mb-3 form-check">
+                            {{ form.is_available(class="form-check-input", checked=true) }}
+                            {{ form.is_available.label(class="form-check-label") }}
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-plus"></i> Add Time Slot
+                        </button>
+                    </form>
+                    
+                    <hr>
+                    
+                    <div class="alert alert-info">
+                        <small>
+                            <i class="fas fa-info-circle"></i> Time slots help patients know when you're available for appointments. You can add multiple slots for each day.
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-7">
+            <div class="card shadow-sm">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0"><i class="fas fa-clock"></i> Your Time Slots</h5>
+                </div>
+                <div class="card-body">
+                    {% if time_slots %}
+                        {% set days_dict = {} %}
+                        {% for slot in time_slots %}
+                            {% if slot.day_of_week not in days_dict %}
+                                {% set _ = days_dict.__setitem__(slot.day_of_week, []) %}
+                            {% endif %}
+                            {% set _ = days_dict[slot.day_of_week].append(slot) %}
+                        {% endfor %}
+                        
+                        {% for day in ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'] %}
+                            {% if day in days_dict %}
+                            <div class="mb-3">
+                                <h6 class="text-capitalize">{{ day }}</h6>
+                                {% for slot in days_dict[day] %}
+                                <div class="d-flex justify-content-between align-items-center border-bottom py-2">
+                                    <div>
+                                        <span class="badge bg-{{ 'success' if slot.is_available else 'secondary' }}">
+                                            {{ slot.start_time.strftime('%I:%M %p') }} - {{ slot.end_time.strftime('%I:%M %p') }}
+                                        </span>
+                                        {% if not slot.is_available %}
+                                        <small class="text-muted">(Unavailable)</small>
+                                        {% endif %}
+                                    </div>
+                                    <form method="POST" action="{{ url_for('delete_timeslot', slot_id=slot.id) }}" style="display:inline;">
+                                        <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Delete this time slot?')">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted">No time slots added yet. Add your availability to start receiving appointments.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
