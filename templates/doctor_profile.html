@@ -1,130 +1,283 @@
 {% extends "base.html" %}
 
-{% block title %}{{ doctor.user.full_name }} - MediCare{% endblock %}
+{% block title %}{{ doctor.user.full_name }} - MediScheduler{% endblock %}
+
+{% block extra_css %}
+<style>
+    .profile-header {
+        background: linear-gradient(135deg, #E0F2FE 0%, #DBEAFE 100%);
+        padding: 2rem;
+        border-radius: var(--radius-md);
+        margin-bottom: 2rem;
+    }
+
+    .doctor-avatar-xl {
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--primary-blue), var(--accent-teal));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1rem;
+        box-shadow: var(--shadow-lg);
+    }
+
+    .timeslot-card {
+        border-radius: var(--radius-sm);
+        transition: var(--transition-base);
+        border: 2px solid #10B981;
+    }
+
+    .timeslot-card:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--shadow-md);
+        border-color: var(--primary-blue);
+    }
+
+    .review-item:last-child {
+        border-bottom: none !important;
+    }
+</style>
+{% endblock %}
 
 {% block content %}
-<div class="container py-5">
-    <div class="row">
-        <div class="col-md-4">
-            <div class="card shadow-sm mb-4">
-                <div class="card-body text-center">
-                    <div class="doctor-avatar-xl mb-3">
-                        <i class="fas fa-user-md fa-5x text-primary"></i>
-                    </div>
-                    <h4>{{ doctor.user.full_name }}</h4>
-                    <p class="text-primary">{{ doctor.specialization.name }}</p>
-                    <div class="rating mb-3">
-                        <i class="fas fa-star text-warning"></i> {{ "%.1f"|format(doctor.rating) }} ({{ doctor.total_reviews }} reviews)
-                    </div>
-                    {% if doctor.is_verified %}
-                    <span class="badge bg-success mb-3"><i class="fas fa-check-circle"></i> Verified</span>
-                    {% endif %}
-                    <hr>
-                    <p class="mb-1"><strong>Consultation Fee</strong></p>
-                    <h4 class="text-primary">PKR {{ doctor.consultation_fee }}</h4>
-                    {% if current_user.is_authenticated and current_user.role == 'patient' %}
-                    <a href="{{ url_for('book_appointment', doctor_id=doctor.id) }}" class="btn btn-primary w-100 mt-3">
-                        <i class="fas fa-calendar-plus"></i> Book Appointment
-                    </a>
-                    {% endif %}
+<div class="container py-4">
+    <!-- Profile Header -->
+    <div class="profile-header">
+        <div class="row align-items-center">
+            <div class="col-md-3 text-center">
+                <div class="doctor-avatar-xl">
+                    <i class="fas fa-user-md" style="font-size: 4rem; color: white;"></i>
                 </div>
             </div>
-            
-            <div class="card shadow-sm">
-                <div class="card-header bg-primary text-white">
-                    <h6 class="mb-0"><i class="fas fa-clinic-medical"></i> Clinic Information</h6>
+            <div class="col-md-6">
+                <h2 class="fw-bold mb-2" style="color: var(--text-primary);">{{ doctor.user.full_name }}</h2>
+                <h5 style="color: var(--primary-blue);">
+                    <i class="fas fa-stethoscope me-2"></i>{{ doctor.specialization.name }}
+                </h5>
+                <div class="rating my-3">
+                    <i class="fas fa-star"></i>
+                    <strong>{{ "%.1f"|format(doctor.rating) }}</strong>
+                    <span class="text-muted">({{ doctor.total_reviews }} reviews)</span>
                 </div>
-                <div class="card-body">
-                    <p><strong>{{ doctor.clinic_name }}</strong></p>
-                    <p class="text-muted"><i class="fas fa-map-marker-alt"></i> {{ doctor.clinic_address }}</p>
+                <div>
+                    {% if doctor.is_verified %}
+                    <span class="badge" style="background-color: var(--accent-teal); padding: 0.5rem 1rem;">
+                        <i class="fas fa-check-circle me-1"></i>Verified Doctor
+                    </span>
+                    {% endif %}
+                    <span class="badge badge-primary ms-2" style="padding: 0.5rem 1rem;">
+                        <i class="fas fa-briefcase me-1"></i>{{ doctor.experience_years }} Years Experience
+                    </span>
+                </div>
+            </div>
+            <div class="col-md-3 text-center">
+                <div class="card border-0 shadow-md">
+                    <div class="card-body">
+                        <p class="text-muted mb-1">Consultation Fee</p>
+                        <h3 class="fw-bold mb-2" style="color: var(--accent-teal);">Rs. {{ doctor.consultation_fee }}
+                        </h3>
+                        {% if current_user.is_authenticated and current_user.role == 'patient' %}
+                        <a href="{{ url_for('book_appointment', doctor_id=doctor.id) }}" class="btn btn-primary w-100">
+                            <i class="fas fa-calendar-plus me-2"></i>Book Now
+                        </a>
+                        {% endif %}
+                    </div>
                 </div>
             </div>
         </div>
-        
+    </div>
+
+    <div class="row">
+        <!-- Main Content -->
         <div class="col-md-8">
-            <div class="card shadow-sm mb-4">
-                <div class="card-header">
-                    <h5 class="mb-0"><i class="fas fa-info-circle"></i> About</h5>
+            <!-- About Section -->
+            <div class="card mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="fas fa-info-circle me-2" style="color: var(--primary-blue);"></i>About
+                    </h5>
                 </div>
                 <div class="card-body">
-                    <p>{{ doctor.about or 'No additional information provided' }}</p>
+                    <p>{{ doctor.about or 'Dr. ' + doctor.user.full_name + ' is a dedicated medical professional
+                        committed to providing excellent patient care.' }}</p>
                 </div>
             </div>
-            
-            <div class="card shadow-sm mb-4">
-                <div class="card-header">
-                    <h5 class="mb-0"><i class="fas fa-user-graduate"></i> Qualifications & Experience</h5>
+
+            <!-- Qualifications -->
+            <div class="card mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="fas fa-user-graduate me-2"
+                            style="color: var(--primary-blue);"></i>Qualifications & Experience</h5>
                 </div>
                 <div class="card-body">
-                    <p><strong>Qualification:</strong> {{ doctor.qualification }}</p>
-                    <p><strong>Experience:</strong> {{ doctor.experience_years }} years</p>
-                    {% if doctor.pmdc_number %}
-                    <p><strong>PMDC Number:</strong> {{ doctor.pmdc_number }}</p>
-                    {% endif %}
-                    <p><strong>Total Patients Treated:</strong> {{ doctor.total_patients }}</p>
-                </div>
-            </div>
-            
-            <div class="card shadow-sm mb-4">
-                <div class="card-header">
-                    <h5 class="mb-0"><i class="fas fa-clock"></i> Available Time Slots</h5>
-                </div>
-                <div class="card-body">
-                    {% if time_slots %}
-                        <div class="row">
-                            {% set days_dict = {} %}
-                            {% for slot in time_slots %}
-                                {% if slot.day_of_week not in days_dict %}
-                                    {% set _ = days_dict.__setitem__(slot.day_of_week, []) %}
-                                {% endif %}
-                                {% set _ = days_dict[slot.day_of_week].append(slot) %}
-                            {% endfor %}
-                            
-                            {% for day in ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'] %}
-                                {% if day in days_dict %}
-                                <div class="col-md-6 mb-3">
-                                    <h6>{{ day|title }}</h6>
-                                    {% for slot in days_dict[day] %}
-                                    <span class="badge bg-success me-2">{{ slot.start_time.strftime('%I:%M %p') }} - {{ slot.end_time.strftime('%I:%M %p') }}</span>
-                                    {% endfor %}
-                                </div>
-                                {% endif %}
-                            {% endfor %}
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <p class="mb-1"><strong>Qualification:</strong></p>
+                            <p class="text-muted">{{ doctor.qualification }}</p>
                         </div>
+                        <div class="col-md-6 mb-3">
+                            <p class="mb-1"><strong>Experience:</strong></p>
+                            <p class="text-muted">{{ doctor.experience_years }} years</p>
+                        </div>
+                        {% if doctor.pmdc_number %}
+                        <div class="col-md-6 mb-3">
+                            <p class="mb-1"><strong>PMDC Number:</strong></p>
+                            <p class="text-muted">{{ doctor.pmdc_number }}</p>
+                        </div>
+                        {% endif %}
+                        <div class="col-md-6 mb-3">
+                            <p class="mb-1"><strong>Patients Treated:</strong></p>
+                            <p class="text-muted">{{ doctor.total_patients }}+</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Available Time Slots -->
+            <div class="card mb-4">
+                <div class="card-header bg-white"
+                    style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(16, 185, 129, 0.05)) !important;">
+                    <h5 class="mb-0"><i class="fas fa-clock me-2" style="color: var(--success);"></i>Available Time
+                        Slots</h5>
+                </div>
+                <div class="card-body">
+                    {% if timeslots %}
+                    <div class="row">
+                        {% for slot in timeslots %}
+                        <div class="col-md-6 mb-3">
+                            <div class="timeslot-card bg-white">
+                                <div class="card-body p-3">
+                                    <h6 class="mb-2">
+                                        <i class="fas fa-calendar-day me-2" style="color: var(--primary-blue);"></i>
+                                        <strong>{{ slot.day }}</strong>
+                                    </h6>
+                                    <p class="mb-2">
+                                        <i class="fas fa-clock me-2" style="color: var(--success);"></i>
+                                        <strong>{{ slot.time }}</strong>
+                                    </p>
+                                    {% if slot.available %}
+                                    <span class="badge badge-success">
+                                        <i class="fas fa-check-circle me-1"></i>Available
+                                    </span>
+                                    {% else %}
+                                    <span class="badge badge-danger">
+                                        <i class="fas fa-times-circle me-1"></i>Booked
+                                    </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <div class="alert alert-info mt-3 mb-0">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Call <strong>{{ doctor.user.phone }}</strong> to confirm availability before booking
+                    </div>
                     {% else %}
-                        <p class="text-muted">No time slots available. Please contact the clinic.</p>
+                    <p class="text-muted">No time slots available. Please contact the clinic directly.</p>
                     {% endif %}
                 </div>
             </div>
-            
-            <div class="card shadow-sm">
-                <div class="card-header">
-                    <h5 class="mb-0"><i class="fas fa-comments"></i> Patient Reviews ({{ reviews|length }})</h5>
+
+            <!-- Reviews -->
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-comments me-2" style="color: var(--primary-blue);"></i>
+                        Patient Reviews <span class="badge badge-primary">{{ reviews|length }}</span>
+                    </h5>
                 </div>
                 <div class="card-body">
                     {% if reviews %}
-                        {% for review in reviews %}
-                        <div class="review-item mb-3 pb-3 border-bottom">
-                            <div class="d-flex justify-content-between">
-                                <div>
-                                    <strong>{{ review.patient.user.full_name }}</strong>
-                                    <div class="rating">
-                                        {% for i in range(review.rating) %}
-                                        <i class="fas fa-star text-warning"></i>
-                                        {% endfor %}
-                                        {% for i in range(5 - review.rating) %}
-                                        <i class="far fa-star text-warning"></i>
-                                        {% endfor %}
-                                    </div>
+                    {% for review in reviews %}
+                    <div class="review-item mb-3 pb-3 border-bottom">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <strong style="color: var(--text-primary);">{{ review.patient.user.full_name }}</strong>
+                                <div class="rating my-1">
+                                    {% for i in range(review.rating) %}
+                                    <i class="fas fa-star"></i>
+                                    {% endfor %}
+                                    {% for i in range(5 - review.rating) %}
+                                    <i class="far fa-star" style="color: #FBBF24;"></i>
+                                    {% endfor %}
                                 </div>
-                                <small class="text-muted">{{ review.created_at.strftime('%d %b %Y') }}</small>
                             </div>
-                            <p class="mt-2">{{ review.comment }}</p>
+                            <small class="text-muted">{{ review.created_at.strftime('%d %b %Y') }}</small>
                         </div>
-                        {% endfor %}
+                        <p class="mt-2 mb-0 text-secondary">{{ review.comment }}</p>
+                    </div>
+                    {% endfor %}
                     {% else %}
-                        <p class="text-muted">No reviews yet</p>
+                    <div class="text-center py-4">
+                        <i class="fas fa-comments fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">No reviews yet. Be the first to review!</p>
+                    </div>
                     {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-md-4">
+            <!-- Clinic Information -->
+            <div class="card mb-4">
+                <div class="card-header bg-white"
+                    style="background: linear-gradient(135deg, rgba(0, 102, 204, 0.1), rgba(0, 102, 204, 0.05)) !important;">
+                    <h6 class="mb-0">
+                        <i class="fas fa-clinic-medical me-2" style="color: var(--primary-blue);"></i>
+                        Clinic Information
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <h6 class="fw-bold mb-2">{{ doctor.clinic_name }}</h6>
+                    <p class="text-muted mb-3">
+                        <i class="fas fa-map-marker-alt me-2" style="color: var(--danger);"></i>
+                        {{ doctor.clinic_address }}
+                    </p>
+                    <hr>
+                    <p class="mb-2">
+                        <i class="fas fa-phone me-2" style="color: var(--success);"></i>
+                        <strong>{{ doctor.user.phone }}</strong>
+                    </p>
+                    <p class="mb-0">
+                        <i class="fas fa-envelope me-2" style="color: var(--primary-blue);"></i>
+                        {{ doctor.user.email }}
+                    </p>
+                </div>
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-chart-bar me-2" style="color: var(--primary-blue);"></i>
+                        Quick Stats
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3 pb-3 border-bottom">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="text-muted"><i class="fas fa-users me-2"></i>Patients</span>
+                            <strong class="h5 mb-0" style="color: var(--primary-blue);">{{ doctor.total_patients
+                                }}+</strong>
+                        </div>
+                    </div>
+                    <div class="mb-3 pb-3 border-bottom">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="text-muted"><i class="fas fa-star me-2"></i>Rating</span>
+                            <strong class="h5 mb-0" style="color: #FBBF24;">{{ "%.1f"|format(doctor.rating)
+                                }}/5</strong>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="text-muted"><i class="fas fa-comments me-2"></i>Reviews</span>
+                            <strong class="h5 mb-0" style="color: var(--primary-blue);">{{ doctor.total_reviews
+                                }}</strong>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>

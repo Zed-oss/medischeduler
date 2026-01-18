@@ -1,93 +1,152 @@
 {% extends "base.html" %}
 
-{% block title %}Book Appointment - MediCare{% endblock %}
+{% block title %}Book Appointment - MediScheduler{% endblock %}
 
 {% block content %}
 <div class="container py-5">
+    <div class="mb-4 text-center">
+        <h2 class="fw-bold" style="color: var(--text-primary);">Book an Appointment</h2>
+        <p class="text-muted">Schedule your consultation with Dr. {{ doctor.user.full_name }}</p>
+    </div>
+
     <div class="row">
-        <div class="col-md-4">
-            <div class="card shadow-sm">
-                <div class="card-body">
-                    <div class="text-center mb-3">
-                        <i class="fas fa-user-md fa-3x text-primary"></i>
+        <!-- Doctor Info Sidebar -->
+        <div class="col-md-4 mb-4">
+            <div class="card">
+                <div class="card-body text-center">
+                    <div class="doctor-avatar mb-3">
+                        <i class="fas fa-user-md"></i>
                     </div>
-                    <h5 class="text-center">{{ doctor.user.full_name }}</h5>
-                    <p class="text-center text-primary">{{ doctor.specialization.name }}</p>
+                    <h5 class="fw-bold mb-2">{{ doctor.user.full_name }}</h5>
+                    <p class="text-primary mb-3">{{ doctor.specialization.name }}</p>
+
                     <hr>
-                    <p><i class="fas fa-graduation-cap"></i> {{ doctor.qualification }}</p>
-                    <p><i class="fas fa-briefcase"></i> {{ doctor.experience_years }} years experience</p>
-                    <p><i class="fas fa-money-bill-wave"></i> PKR {{ doctor.consultation_fee }}</p>
-                    <p><i class="fas fa-clinic-medical"></i> {{ doctor.clinic_name }}</p>
+
+                    <div class="text-start">
+                        <p class="mb-2">
+                            <i class="fas fa-graduation-cap me-2" style="color: var(--primary-blue);"></i>
+                            <strong>Qualification:</strong><br>
+                            <small class="text-muted">{{ doctor.qualification }}</small>
+                        </p>
+                        <p class="mb-2">
+                            <i class="fas fa-briefcase me-2" style="color: var(--accent-teal);"></i>
+                            <strong>Experience:</strong><br>
+                            <small class="text-muted">{{ doctor.experience_years }} years</small>
+                        </p>
+                        <p class="mb-2">
+                            <i class="fas fa-money-bill-wave me-2" style="color: var(--success);"></i>
+                            <strong>Consultation Fee:</strong><br>
+                            <span class="h5 mb-0" style="color: var(--accent-teal);">Rs. {{ doctor.consultation_fee
+                                }}</span>
+                        </p>
+                        <p class="mb-0">
+                            <i class="fas fa-clinic-medical me-2" style="color: var(--primary-blue);"></i>
+                            <strong>Clinic:</strong><br>
+                            <small class="text-muted">{{ doctor.clinic_name }}</small>
+                        </p>
+                    </div>
                 </div>
             </div>
         </div>
-        
+
+        <!-- Booking Form -->
         <div class="col-md-8">
-            <div class="card shadow-sm">
-                <div class="card-header bg-primary text-white">
-                    <h5 class="mb-0"><i class="fas fa-calendar-plus"></i> Book Appointment</h5>
+            <div class="card">
+                <div class="card-header bg-white"
+                    style="background: linear-gradient(135deg, rgba(0, 102, 204, 0.1), rgba(0, 102, 204, 0.05)) !important;">
+                    <h5 class="mb-0">
+                        <i class="fas fa-calendar-plus me-2" style="color: var(--primary-blue);"></i>
+                        Appointment Details
+                    </h5>
                 </div>
-                <div class="card-body">
+                <div class="card-body p-4">
                     <form method="POST" action="{{ url_for('book_appointment', doctor_id=doctor.id) }}">
                         {{ form.hidden_tag() }}
-                        
-                        <div class="mb-3">
-                            {{ form.appointment_date.label(class="form-label") }}
-                            {{ form.appointment_date(class="form-control" + (" is-invalid" if form.appointment_date.errors else ""), min=((now or '')|string)[:10]) }}
+
+                        <div class="mb-4">
+                            <label for="appointment_date" class="form-label">
+                                <i class="fas fa-calendar me-2" style="color: var(--primary-blue);"></i>
+                                <strong>Appointment Date</strong>
+                            </label>
+                            {{ form.appointment_date(class="form-control form-control-lg" + (" is-invalid" if
+                            form.appointment_date.errors else ""),
+                            id="appointment_date") }}
                             {% if form.appointment_date.errors %}
-                                <div class="invalid-feedback">{{ form.appointment_date.errors[0] }}</div>
+                            <div class="invalid-feedback">{{ form.appointment_date.errors[0] }}</div>
                             {% endif %}
-                            <small class="text-muted">Select a date for your appointment</small>
+                            <small class="text-muted">
+                                <i class="fas fa-info-circle me-1"></i>
+                                Select a date for your appointment
+                            </small>
                         </div>
-                        
-                        <div class="mb-3">
-                            {{ form.appointment_time.label(class="form-label") }}
-                            {{ form.appointment_time(class="form-control" + (" is-invalid" if form.appointment_time.errors else "")) }}
+
+                        <div class="mb-4">
+                            <label for="appointment_time" class="form-label">
+                                <i class="fas fa-clock me-2" style="color: var(--primary-blue);"></i>
+                                <strong>Appointment Time</strong>
+                            </label>
+                            {{ form.appointment_time(class="form-control form-control-lg" + (" is-invalid" if
+                            form.appointment_time.errors else ""),
+                            id="appointment_time") }}
                             {% if form.appointment_time.errors %}
-                                <div class="invalid-feedback">{{ form.appointment_time.errors[0] }}</div>
+                            <div class="invalid-feedback">{{ form.appointment_time.errors[0] }}</div>
                             {% endif %}
                         </div>
-                        
+
                         {% if available_slots %}
-                        <div class="mb-3">
-                            <label class="form-label">Available Time Slots</label>
-                            <div class="available-slots">
+                        <div class="mb-4">
+                            <label class="form-label">
+                                <i class="fas fa-clock me-2" style="color: var(--success);"></i>
+                                <strong>Available Time Slots</strong>
+                            </label>
+                            <div class="p-3 rounded" style="background-color: var(--bg-light);">
                                 {% set days_dict = {} %}
                                 {% for slot in available_slots %}
-                                    {% if slot.day_of_week not in days_dict %}
-                                        {% set _ = days_dict.__setitem__(slot.day_of_week, []) %}
-                                    {% endif %}
-                                    {% set _ = days_dict[slot.day_of_week].append(slot) %}
+                                {% if slot.day_of_week not in days_dict %}
+                                {% set _ = days_dict.__setitem__(slot.day_of_week, []) %}
+                                {% endif %}
+                                {% set _ = days_dict[slot.day_of_week].append(slot) %}
                                 {% endfor %}
-                                
-                                {% for day in ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'] %}
-                                    {% if day in days_dict %}
-                                    <div class="mb-2">
-                                        <strong>{{ day|title }}:</strong>
-                                        {% for slot in days_dict[day] %}
-                                        <span class="badge bg-success me-1">{{ slot.start_time.strftime('%I:%M %p') }} - {{ slot.end_time.strftime('%I:%M %p') }}</span>
-                                        {% endfor %}
-                                    </div>
-                                    {% endif %}
+
+                                {% for day in ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday',
+                                'sunday'] %}
+                                {% if day in days_dict %}
+                                <div class="mb-2">
+                                    <strong class="text-primary">{{ day|title }}:</strong>
+                                    {% for slot in days_dict[day] %}
+                                    <span class="badge badge-success me-1">
+                                        {{ slot.start_time.strftime('%I:%M %p') }} - {{ slot.end_time.strftime('%I:%M
+                                        %p') }}
+                                    </span>
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
                                 {% endfor %}
                             </div>
                         </div>
                         {% endif %}
-                        
-                        <div class="mb-3">
-                            {{ form.symptoms.label(class="form-label") }}
-                            {{ form.symptoms(class="form-control", rows="4", placeholder="Please describe your symptoms or reason for consultation") }}
+
+                        <div class="mb-4">
+                            <label for="symptoms" class="form-label">
+                                <i class="fas fa-notes-medical me-2" style="color: var(--primary-blue);"></i>
+                                <strong>Symptoms / Reason for Visit</strong>
+                            </label>
+                            {{ form.symptoms(class="form-control",
+                            rows="5",
+                            placeholder="Please describe your symptoms or reason for consultation",
+                            id="symptoms") }}
                             {% if form.symptoms.errors %}
-                                <div class="invalid-feedback">{{ form.symptoms.errors[0] }}</div>
+                            <div class="invalid-feedback">{{ form.symptoms.errors[0] }}</div>
                             {% endif %}
                         </div>
-                        
-                        <div class="alert alert-info">
-                            <strong>Consultation Fee:</strong> PKR {{ doctor.consultation_fee }}
+
+                        <div class="alert alert-info mb-4">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <strong>Consultation Fee:</strong> Rs. {{ doctor.consultation_fee }} (payable at clinic)
                         </div>
-                        
+
                         <button type="submit" class="btn btn-primary btn-lg w-100">
-                            <i class="fas fa-check"></i> Confirm Appointment
+                            <i class="fas fa-check-circle me-2"></i>Confirm Appointment
                         </button>
                     </form>
                 </div>

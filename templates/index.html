@@ -1,80 +1,79 @@
 {% extends "base.html" %}
 
 {% block content %}
-<div class="hero-section">
+<!-- Hero Section -->
+<section class="hero-section">
     <div class="container">
-        <div class="row align-items-center">
-            <div class="col-lg-6">
-                <h1 class="display-4 fw-bold mb-4">Find & Book Appointments with Top Doctors</h1>
-                <p class="lead mb-4">Connect with verified healthcare professionals. Book appointments online in just a few clicks.</p>
-                <a href="{{ url_for('doctors') }}" class="btn btn-primary btn-lg me-2">
-                    <i class="fas fa-search"></i> Find Doctors
-                </a>
-                {% if not current_user.is_authenticated %}
-                <a href="{{ url_for('register') }}" class="btn btn-outline-primary btn-lg">
-                    <i class="fas fa-user-plus"></i> Register
-                </a>
-                {% endif %}
-            </div>
-            <div class="col-lg-6">
-                <img src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=600&h=400&fit=crop" alt="Healthcare" class="img-fluid rounded shadow-lg">
-            </div>
+        <h1 class="hero-title">
+            <i class="fas fa-heartbeat"></i> Welcome to MediScheduler
+        </h1>
+        <p class="hero-subtitle">
+            🩺 Your Health, Our Priority - Book Appointments with Top Doctors Instantly
+        </p>
+        <div class="hero-buttons mt-4">
+            <a href="{{ url_for('doctors') }}" class="btn btn-primary btn-lg">
+                <i class="fas fa-search me-2"></i>Find Doctors
+            </a>
+            <a href="{% if current_user.is_authenticated %}{{ url_for('ai_triage_assistant') }}{% else %}{{ url_for('login') }}{% endif %}"
+                class="btn btn-outline-primary btn-lg">
+                <i class="fas fa-robot me-2"></i>AI Health Assistant
+            </a>
         </div>
     </div>
-</div>
+</section>
 
-<section class="py-5 bg-light">
+<!-- Stats Section -->
+<section class="stats-section">
     <div class="container">
-        <h2 class="text-center mb-5">How It Works</h2>
-        <div class="row text-center">
-            <div class="col-md-4 mb-4">
-                <div class="card border-0 shadow-sm h-100">
-                    <div class="card-body">
-                        <div class="icon-box mb-3">
-                            <i class="fas fa-search fa-3x text-primary"></i>
-                        </div>
-                        <h5>Search Doctor</h5>
-                        <p>Find the best doctors by specialization, location, and ratings.</p>
-                    </div>
+        <div class="row g-4">
+            <div class="col-md-3 col-sm-6">
+                <div class="stats-card">
+                    <i class="fas fa-user-md"></i>
+                    <div class="stats-number">500+</div>
+                    <p class="stats-label mb-0">Qualified Doctors</p>
                 </div>
             </div>
-            <div class="col-md-4 mb-4">
-                <div class="card border-0 shadow-sm h-100">
-                    <div class="card-body">
-                        <div class="icon-box mb-3">
-                            <i class="fas fa-calendar-check fa-3x text-primary"></i>
-                        </div>
-                        <h5>Book Appointment</h5>
-                        <p>Choose your preferred time slot and book instantly online.</p>
-                    </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="stats-card">
+                    <i class="fas fa-hospital"></i>
+                    <div class="stats-number">12+</div>
+                    <p class="stats-label mb-0">Specializations</p>
                 </div>
             </div>
-            <div class="col-md-4 mb-4">
-                <div class="card border-0 shadow-sm h-100">
-                    <div class="card-body">
-                        <div class="icon-box mb-3">
-                            <i class="fas fa-user-md fa-3x text-primary"></i>
-                        </div>
-                        <h5>Visit Doctor</h5>
-                        <p>Get quality healthcare and medical consultation from experts.</p>
-                    </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="stats-card">
+                    <i class="fas fa-users"></i>
+                    <div class="stats-number">10K+</div>
+                    <p class="stats-label mb-0">Happy Patients</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="stats-card">
+                    <i class="fas fa-star"></i>
+                    <div class="stats-number">4.9</div>
+                    <p class="stats-label mb-0">Average Rating</p>
                 </div>
             </div>
         </div>
     </div>
 </section>
 
-<section class="py-5">
+<!-- Top Specializations Section -->
+{% if specializations %}
+<section class="mt-5">
     <div class="container">
-        <h2 class="text-center mb-5">Popular Specializations</h2>
-        <div class="row">
+        <div class="text-center mb-4">
+            <h2 class="fw-bold" style="color: #1A1A2E;">Browse by Specialization</h2>
+            <p class="text-muted">Find the right specialist for your healthcare needs</p>
+        </div>
+        <div class="row g-3">
             {% for spec in specializations %}
-            <div class="col-md-3 col-sm-6 mb-4">
-                <a href="{{ url_for('doctors', specialization=spec.id) }}" class="text-decoration-none">
-                    <div class="card specialization-card text-center h-100">
+            <div class="col-md-3 col-sm-6">
+                <a href="{{ url_for('doctors') }}" class="text-decoration-none">
+                    <div class="card text-center h-100" style="border: 2px solid #E5E7EB; transition: all 0.3s;">
                         <div class="card-body">
-                            <i class="fas {{ spec.icon or 'fa-stethoscope' }} fa-3x text-primary mb-3"></i>
-                            <h6>{{ spec.name }}</h6>
+                            <i class="fas fa-stethoscope mb-3" style="font-size: 2rem; color: #0066CC;"></i>
+                            <h6 class="fw-bold mb-0" style="color: #1A1A2E;">{{ spec.name }}</h6>
                         </div>
                     </div>
                 </a>
@@ -83,41 +82,121 @@
         </div>
     </div>
 </section>
+{% endif %}
 
-<section class="py-5 bg-light">
+<!-- Top Doctors Section -->
+{% if top_doctors %}
+<section class="mt-5">
     <div class="container">
-        <h2 class="text-center mb-5">Top Rated Doctors</h2>
-        <div class="row">
+        <div class="text-center mb-4">
+            <h2 class="fw-bold" style="color: #1A1A2E;">Our Top Doctors</h2>
+            <p class="text-muted">Meet our highly qualified and experienced medical professionals</p>
+        </div>
+        <div class="row g-4">
             {% for doctor in top_doctors %}
-            <div class="col-md-4 mb-4">
-                <div class="card doctor-card shadow-sm">
-                    <div class="card-body">
-                        <div class="d-flex align-items-center mb-3">
-                            <div class="doctor-avatar me-3">
-                                <i class="fas fa-user-md fa-2x text-primary"></i>
-                            </div>
-                            <div>
-                                <h5 class="mb-0">{{ doctor.user.full_name }}</h5>
-                                <small class="text-muted">{{ doctor.specialization.name }}</small>
-                            </div>
-                        </div>
-                        <p class="mb-2"><i class="fas fa-star text-warning"></i> {{ "%.1f"|format(doctor.rating) }} ({{ doctor.total_reviews }} reviews)</p>
-                        <p class="mb-2"><i class="fas fa-briefcase"></i> {{ doctor.experience_years }} years experience</p>
-                        <p class="mb-3"><i class="fas fa-money-bill-wave"></i> PKR {{ doctor.consultation_fee }}</p>
-                        <a href="{{ url_for('doctor_profile', doctor_id=doctor.id) }}" class="btn btn-primary btn-sm w-100">View Profile</a>
+            <div class="col-md-4 col-sm-6">
+                <div class="doctor-card">
+                    <div class="doctor-avatar">
+                        <i class="fas fa-user-md"></i>
                     </div>
+                    <h5 class="doctor-name">{{ doctor.user.full_name }}</h5>
+                    <p class="doctor-specialization">{{ doctor.specialization.name }}</p>
+                    <div class="rating mb-3">
+                        <i class="fas fa-star"></i>
+                        {{ "%.1f"|format(doctor.rating) }} ({{ doctor.total_reviews }} reviews)
+                    </div>
+                    <div class="mb-3">
+                        <span class="badge badge-primary me-2">
+                            <i class="fas fa-briefcase me-1"></i>{{ doctor.experience_years }} years
+                        </span>
+                        <span class="badge" style="background-color: #00BFA5;">
+                            <i class="fas fa-check-circle me-1"></i>Verified
+                        </span>
+                    </div>
+                    <a href="{{ url_for('doctor_profile', doctor_id=doctor.id) }}" class="btn btn-primary w-100">
+                        <i class="fas fa-eye me-2"></i>View Profile
+                    </a>
                 </div>
             </div>
             {% endfor %}
         </div>
     </div>
 </section>
+{% endif %}
 
-<section class="py-5 bg-primary text-white">
-    <div class="container text-center">
-        <h2 class="mb-4">Join as a Doctor</h2>
-        <p class="lead mb-4">Are you a medical professional? Register and connect with thousands of patients.</p>
-        <a href="{{ url_for('register') }}" class="btn btn-light btn-lg">Register as Doctor</a>
+<!-- Features Section -->
+<section class="features-section">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold" style="color: #1A1A2E;">Why Choose MediScheduler?</h2>
+            <p class="text-muted">Experience the future of healthcare management</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <i class="fas fa-calendar-check"></i>
+                    <h5>Easy Booking</h5>
+                    <p>Book appointments with just a few clicks. Simple, fast, and convenient scheduling.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <i class="fas fa-robot"></i>
+                    <h5>AI-Powered Triage</h5>
+                    <p>Get instant AI health guidance based on your symptoms and medical history.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <i class="fas fa-shield-alt"></i>
+                    <h5>Verified Professionals</h5>
+                    <p>All doctors are verified, licensed, and highly qualified healthcare experts.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <i class="fas fa-mobile-alt"></i>
+                    <h5>Mobile Friendly</h5>
+                    <p>Access your healthcare from anywhere with our responsive platform.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <i class="fas fa-clock"></i>
+                    <h5>24/7 Availability</h5>
+                    <p>Book appointments anytime, day or night, at your convenience.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <i class="fas fa-lock"></i>
+                    <h5>Secure & Private</h5>
+                    <p>Your medical data is encrypted and protected with industry standards.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta-section">
+    <div class="container">
+        <h2>Ready to Take Care of Your Health?</h2>
+        <p class="mb-4" style="font-size: 1.1rem; opacity: 0.95;">
+            Join thousands of satisfied patients who trust MediScheduler for their healthcare needs
+        </p>
+        {% if not current_user.is_authenticated %}
+        <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg me-3">
+            <i class="fas fa-user-plus me-2"></i>Register Now
+        </a>
+        <a href="{{ url_for('login') }}" class="btn btn-outline-primary btn-lg">
+            <i class="fas fa-sign-in-alt me-2"></i>Sign In
+        </a>
+        {% else %}
+        <a href="{{ url_for('doctors') }}" class="btn btn-primary btn-lg">
+            <i class="fas fa-search me-2"></i>Browse Doctors
+        </a>
+        {% endif %}
     </div>
 </section>
 {% endblock %}

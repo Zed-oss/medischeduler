@@ -1,79 +1,172 @@
 {% extends "base.html" %}
 
-{% block title %}Find Doctors - MediCare{% endblock %}
+{% block extra_css %}
+<style>
+    .spec-pill {
+        display: inline-block;
+        padding: 0.5rem 1.5rem;
+        margin: 0.5rem;
+        background: var(--bg-white);
+        border: 2px solid #E5E7EB;
+        border-radius: 50px;
+        cursor: pointer;
+        transition: var(--transition-base);
+        font-weight: 500;
+        color: var(--text-secondary);
+    }
+
+    .spec-pill:hover {
+        border-color: var(--primary-blue);
+        color: var(--primary-blue);
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+    }
+
+    .spec-pill.active {
+        background: linear-gradient(135deg, var(--primary-blue), var(--primary-blue-dark));
+        color: white;
+        border-color: var(--primary-blue);
+    }
+</style>
+{% endblock %}
 
 {% block content %}
-<div class="py-5 bg-light">
-    <div class="container">
-        <h2 class="mb-4">Find Doctors</h2>
-        
-        <div class="card shadow-sm mb-4">
-            <div class="card-body">
-                <form method="GET" action="{{ url_for('doctors') }}">
-                    <div class="row g-3">
-                        <div class="col-md-4">
-                            <input type="text" name="search" class="form-control" placeholder="Search by doctor name" value="{{ request.args.get('search', '') }}">
-                        </div>
-                        <div class="col-md-3">
-                            <select name="specialization" class="form-select">
-                                <option value="">All Specializations</option>
-                                {% for spec in specializations %}
-                                <option value="{{ spec.id }}" {% if selected_spec == spec.id %}selected{% endif %}>{{ spec.name }}</option>
-                                {% endfor %}
-                            </select>
-                        </div>
-                        <div class="col-md-2">
-                            <input type="number" name="min_fee" class="form-control" placeholder="Min Fee" value="{{ request.args.get('min_fee', '') }}">
-                        </div>
-                        <div class="col-md-2">
-                            <input type="number" name="max_fee" class="form-control" placeholder="Max Fee" value="{{ request.args.get('max_fee', '') }}">
-                        </div>
-                        <div class="col-md-1">
-                            <button type="submit" class="btn btn-primary w-100">
-                                <i class="fas fa-search"></i>
-                            </button>
-                        </div>
-                    </div>
-                </form>
-            </div>
-        </div>
-        
-        <div class="row">
-            {% for doctor in doctors %}
-            <div class="col-md-6 mb-4">
-                <div class="card doctor-card shadow-sm h-100">
-                    <div class="card-body">
-                        <div class="row">
-                            <div class="col-3 text-center">
-                                <div class="doctor-avatar-large">
-                                    <i class="fas fa-user-md fa-4x text-primary"></i>
-                                </div>
-                            </div>
-                            <div class="col-9">
-                                <h5 class="mb-1">{{ doctor.user.full_name }}</h5>
-                                <p class="text-primary mb-2">{{ doctor.specialization.name }}</p>
-                                <p class="mb-1"><i class="fas fa-graduation-cap"></i> {{ doctor.qualification }}</p>
-                                <p class="mb-1"><i class="fas fa-briefcase"></i> {{ doctor.experience_years }} years experience</p>
-                                <p class="mb-1"><i class="fas fa-star text-warning"></i> {{ "%.1f"|format(doctor.rating) }} ({{ doctor.total_reviews }} reviews)</p>
-                                <p class="mb-1"><i class="fas fa-money-bill-wave"></i> PKR {{ doctor.consultation_fee }}</p>
-                                <p class="mb-2"><i class="fas fa-clinic-medical"></i> {{ doctor.clinic_name }}</p>
-                                <div class="d-flex gap-2">
-                                    <a href="{{ url_for('doctor_profile', doctor_id=doctor.id) }}" class="btn btn-outline-primary btn-sm">View Profile</a>
-                                    {% if current_user.is_authenticated and current_user.role == 'patient' %}
-                                    <a href="{{ url_for('book_appointment', doctor_id=doctor.id) }}" class="btn btn-primary btn-sm">Book Appointment</a>
-                                    {% endif %}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+<!-- Hero Section -->
+<section class="hero-section my-4">
+    <div class="container text-center">
+        <h1 class="hero-title"><i class="fas fa-search me-2"></i> Find Your Doctor</h1>
+        <p class="hero-subtitle">Search by specialty, location, or name</p>
+        <div class="row justify-content-center mt-4">
+            <div class="col-md-6 col-lg-5">
+                <div class="input-group shadow-md">
+                    <span class="input-group-text bg-white border-end-0">
+                        <i class="fas fa-search text-primary"></i>
+                    </span>
+                    <input type="text" class="form-control border-start-0 ps-0" id="searchInput"
+                        placeholder="Search doctors by name..." onkeyup="filterDoctors()">
+                    <button class="btn btn-outline-primary" type="button" onclick="resetFilters()">
+                        <i class="fas fa-sync-alt me-1"></i> Reset
+                    </button>
                 </div>
             </div>
-            {% else %}
-            <div class="col-12">
-                <div class="alert alert-info">No doctors found matching your criteria</div>
-            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Specialization Pills -->
+<section class="my-4">
+    <div class="container text-center">
+        <h5 class="mb-3" style="color: var(--text-primary);">Filter by Specialization</h5>
+        <div class="specialization-pills">
+            <span class="spec-pill active" onclick="filterBySpec('')">All Specializations</span>
+            {% for spec in specializations %}
+            <span class="spec-pill" onclick="filterBySpec('{{ spec.name }}')">{{ spec.name }}</span>
             {% endfor %}
         </div>
     </div>
-</div>
+</section>
+
+<!-- Doctors Grid -->
+<section class="my-5">
+    <div class="container">
+        <div class="mb-4">
+            <h3 class="fw-bold" style="color: var(--text-primary);">Available Doctors</h3>
+            <p class="text-muted">Browse our qualified and verified medical professionals</p>
+        </div>
+        <div class="row g-4" id="doctorsContainer">
+            {% if doctors %}
+            {% for doctor in doctors %}
+            <div class="col-lg-4 col-md-6 doctor-item" data-name="{{ doctor.user.full_name|lower }}"
+                data-specialization="{{ doctor.specialization.name }}">
+                <div class="doctor-card">
+                    <div class="doctor-avatar">
+                        <i class="fas fa-user-md"></i>
+                    </div>
+                    <h5 class="doctor-name">{{ doctor.user.full_name }}</h5>
+                    <p class="doctor-specialization">{{ doctor.specialization.name }}</p>
+
+                    <div class="rating mb-3">
+                        <i class="fas fa-star"></i>
+                        <strong>{{ "%.1f"|format(doctor.rating) }}</strong>
+                        <small class="text-muted">({{ doctor.total_reviews }} reviews)</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <span class="badge badge-primary me-2">
+                            <i class="fas fa-briefcase me-1"></i>{{ doctor.experience_years }} years
+                        </span>
+                        <span class="badge" style="background-color: var(--accent-teal);">
+                            <i class="fas fa-check-circle me-1"></i>Verified
+                        </span>
+                    </div>
+
+                    <div class="mb-3">
+                        <h6 class="fw-bold mb-0" style="color: var(--accent-teal);">
+                            <i class="fas fa-money-bill-wave me-1"></i>Rs. {{ doctor.consultation_fee }}
+                        </h6>
+                        <small class="text-muted">Consultation Fee</small>
+                    </div>
+
+                    {% if doctor.clinic_name %}
+                    <p class="text-muted mb-3" style="font-size: 0.9rem;">
+                        <i class="fas fa-clinic-medical me-1" style="color: var(--primary-blue);"></i>
+                        {{ doctor.clinic_name }}
+                    </p>
+                    {% endif %}
+
+                    <a href="{{ url_for('doctor_profile', doctor_id=doctor.id) }}" class="btn btn-primary w-100">
+                        <i class="fas fa-eye me-2"></i>View Profile & Book
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+            {% else %}
+            <div class="col-12">
+                <div class="card text-center p-5">
+                    <i class="fas fa-user-md-slash fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">No doctors found</h5>
+                    <p class="text-muted">Try adjusting your search criteria</p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function filterDoctors() {
+        let searchText = document.getElementById('searchInput').value.toLowerCase();
+        let selectedSpec = document.querySelector('.spec-pill.active').textContent;
+        if (selectedSpec === 'All Specializations') selectedSpec = '';
+
+        const doctors = document.querySelectorAll('.doctor-item');
+        doctors.forEach(doctor => {
+            const name = doctor.dataset.name;
+            const spec = doctor.dataset.specialization;
+            if (name.includes(searchText) && (selectedSpec === '' || selectedSpec === spec)) {
+                doctor.style.display = '';
+            } else {
+                doctor.style.display = 'none';
+            }
+        });
+    }
+
+    function resetFilters() {
+        document.getElementById('searchInput').value = '';
+        document.querySelectorAll('.spec-pill').forEach(p => p.classList.remove('active'));
+        document.querySelector('.spec-pill').classList.add('active');
+        filterDoctors();
+    }
+
+    function filterBySpec(specName) {
+        document.querySelectorAll('.spec-pill').forEach(p => p.classList.remove('active'));
+        const pill = Array.from(document.querySelectorAll('.spec-pill')).find(p => p.textContent === specName)
+            || document.querySelector('.spec-pill');
+        pill.classList.add('active');
+        filterDoctors();
+    }
+</script>
 {% endblock %}

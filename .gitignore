@@ -32,3 +32,10 @@ instance/
 .coverage
 htmlcov/
 *.log
+*.db
+*.sqlite
+*.sqlite3
+.DS_Store
+requirements_prod.txt
+requirements_combined.txt
+

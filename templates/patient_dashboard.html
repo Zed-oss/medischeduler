@@ -1,162 +1,246 @@
 {% extends "base.html" %}
 
-{% block title %}Patient Dashboard - MediCare{% endblock %}
+{% block title %}Patient Dashboard - MediScheduler{% endblock %}
 
 {% block content %}
-<div class="container py-5">
-    <h2 class="mb-4">Welcome, {{ current_user.full_name }}</h2>
-    
-    <div class="row mb-4">
+<div class="container py-4">
+    <!-- Welcome Header -->
+    <div class="mb-4">
+        <h2 class="fw-bold" style="color: var(--text-primary);">
+            Welcome back, {{ current_user.full_name }}! 👋
+        </h2>
+        <p class="text-muted">Manage your appointments and health information</p>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row g-4 mb-4">
         <div class="col-md-3">
-            <div class="card text-center shadow-sm">
-                <div class="card-body">
-                    <i class="fas fa-calendar-check fa-3x text-primary mb-2"></i>
-                    <h4>{{ upcoming_appointments|length }}</h4>
-                    <p class="text-muted mb-0">Upcoming</p>
-                </div>
+            <div class="stats-card">
+                <i class="fas fa-calendar-check"></i>
+                <div class="stats-number">{{ upcoming_appointments|length }}</div>
+                <p class="stats-label mb-0">Upcoming</p>
             </div>
         </div>
         <div class="col-md-3">
-            <div class="card text-center shadow-sm">
-                <div class="card-body">
-                    <i class="fas fa-history fa-3x text-success mb-2"></i>
-                    <h4>{{ past_appointments|length }}</h4>
-                    <p class="text-muted mb-0">Past Visits</p>
-                </div>
+            <div class="stats-card">
+                <i class="fas fa-history"></i>
+                <div class="stats-number">{{ past_appointments|length }}</div>
+                <p class="stats-label mb-0">Past Visits</p>
             </div>
         </div>
         <div class="col-md-3">
-            <div class="card text-center shadow-sm">
-                <div class="card-body">
-                    <i class="fas fa-user-md fa-3x text-info mb-2"></i>
-                    <h4>{{ patient.appointments.count() }}</h4>
-                    <p class="text-muted mb-0">Total Appointments</p>
-                </div>
+            <div class="stats-card">
+                <i class="fas fa-user-md"></i>
+                <div class="stats-number">{{ patient.appointments.count() }}</div>
+                <p class="stats-label mb-0">Total Appointments</p>
             </div>
         </div>
         <div class="col-md-3">
-            <div class="card text-center shadow-sm">
-                <div class="card-body">
-                    <i class="fas fa-star fa-3x text-warning mb-2"></i>
-                    <h4>{{ patient.reviews.count() }}</h4>
-                    <p class="text-muted mb-0">Reviews Given</p>
-                </div>
+            <div class="stats-card">
+                <i class="fas fa-star"></i>
+                <div class="stats-number">{{ patient.reviews.count() }}</div>
+                <p class="stats-label mb-0">Reviews Given</p>
             </div>
         </div>
     </div>
-    
+
     <div class="row">
+        <!-- Main Content -->
         <div class="col-md-8">
-            <div class="card shadow-sm mb-4">
-                <div class="card-header bg-primary text-white">
-                    <h5 class="mb-0"><i class="fas fa-calendar-alt"></i> Upcoming Appointments</h5>
+            <!-- Upcoming Appointments -->
+            <div class="card mb-4">
+                <div class="card-header bg-white"
+                    style="background: linear-gradient(135deg, rgba(0, 102, 204, 0.1), rgba(0, 102, 204, 0.05)) !important;">
+                    <h5 class="mb-0">
+                        <i class="fas fa-calendar-alt me-2" style="color: var(--primary-blue);"></i>
+                        Upcoming Appointments
+                    </h5>
                 </div>
                 <div class="card-body">
                     {% if upcoming_appointments %}
-                        <div class="table-responsive">
-                            <table class="table">
-                                <thead>
-                                    <tr>
-                                        <th>Doctor</th>
-                                        <th>Date</th>
-                                        <th>Time</th>
-                                        <th>Status</th>
-                                        <th>Action</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {% for appointment in upcoming_appointments %}
-                                    <tr>
-                                        <td>{{ appointment.doctor.user.full_name }}<br><small class="text-muted">{{ appointment.doctor.specialization.name }}</small></td>
-                                        <td>{{ appointment.appointment_date.strftime('%d %b %Y') }}</td>
-                                        <td>{{ appointment.appointment_time.strftime('%I:%M %p') }}</td>
-                                        <td><span class="badge bg-{{ 'warning' if appointment.status == 'pending' else 'success' }}">{{ appointment.status|title }}</span></td>
-                                        <td>
-                                            {% if appointment.status == 'pending' %}
-                                            <form method="POST" action="{{ url_for('cancel_appointment', appointment_id=appointment.id) }}" style="display:inline;">
-                                                <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Cancel this appointment?')">Cancel</button>
-                                            </form>
-                                            {% endif %}
-                                        </td>
-                                    </tr>
-                                    {% endfor %}
-                                </tbody>
-                            </table>
-                        </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Doctor</th>
+                                    <th>Date & Time</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for appointment in upcoming_appointments %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ appointment.doctor.user.full_name }}</strong><br>
+                                        <small class="text-muted">{{ appointment.doctor.specialization.name }}</small>
+                                    </td>
+                                    <td>
+                                        <i class="fas fa-calendar me-1" style="color: var(--primary-blue);"></i>
+                                        {{ appointment.appointment_date.strftime('%d %b %Y') }}<br>
+                                        <small class="text-muted">
+                                            <i class="fas fa-clock me-1"></i>
+                                            {{ appointment.appointment_time.strftime('%I:%M %p') }}
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <span class="badge 
+                                                {% if appointment.status == 'pending' %}badge-warning
+                                                {% elif appointment.status == 'confirmed' %}badge-success
+                                                {% else %}bg-secondary{% endif %}">
+                                            {{ appointment.status|title }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if appointment.status == 'pending' or appointment.status == 'confirmed' %}
+                                        <form method="POST"
+                                            action="{{ url_for('cancel_appointment', appointment_id=appointment.id) }}"
+                                            style="display:inline;">
+                                            <button type="submit" class="btn btn-sm btn-danger"
+                                                onclick="return confirm('Are you sure you want to cancel this appointment?')">
+                                                <i class="fas fa-times me-1"></i>Cancel
+                                            </button>
+                                        </form>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
                     {% else %}
-                        <p class="text-muted">No upcoming appointments. <a href="{{ url_for('doctors') }}">Book an appointment</a></p>
+                    <div class="text-center py-4">
+                        <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">No upcoming appointments</p>
+                        <a href="{{ url_for('doctors') }}" class="btn btn-primary">
+                            <i class="fas fa-plus me-2"></i>Book an Appointment
+                        </a>
+                    </div>
                     {% endif %}
                 </div>
             </div>
-            
-            <div class="card shadow-sm">
-                <div class="card-header bg-secondary text-white">
-                    <h5 class="mb-0"><i class="fas fa-history"></i> Medical History</h5>
+
+            <!-- Medical History -->
+            <div class="card">
+                <div class="card-header bg-white"
+                    style="background: linear-gradient(135deg, rgba(107, 114, 128, 0.1), rgba(107, 114, 128, 0.05)) !important;">
+                    <h5 class="mb-0">
+                        <i class="fas fa-history me-2" style="color: var(--text-secondary);"></i>
+                        Medical History
+                    </h5>
                 </div>
                 <div class="card-body">
                     {% if past_appointments %}
-                        <div class="table-responsive">
-                            <table class="table">
-                                <thead>
-                                    <tr>
-                                        <th>Doctor</th>
-                                        <th>Date</th>
-                                        <th>Status</th>
-                                        <th>Action</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {% for appointment in past_appointments[:5] %}
-                                    <tr>
-                                        <td>{{ appointment.doctor.user.full_name }}<br><small class="text-muted">{{ appointment.doctor.specialization.name }}</small></td>
-                                        <td>{{ appointment.appointment_date.strftime('%d %b %Y') }}</td>
-                                        <td><span class="badge bg-{{ 'success' if appointment.status == 'completed' else 'secondary' }}">{{ appointment.status|title }}</span></td>
-                                        <td>
-                                            {% if appointment.status == 'completed' %}
-                                            <a href="{{ url_for('add_review', appointment_id=appointment.id) }}" class="btn btn-sm btn-outline-primary">Review</a>
-                                            {% endif %}
-                                        </td>
-                                    </tr>
-                                    {% endfor %}
-                                </tbody>
-                            </table>
-                        </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Doctor</th>
+                                    <th>Date</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for appointment in past_appointments[:5] %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ appointment.doctor.user.full_name }}</strong><br>
+                                        <small class="text-muted">{{ appointment.doctor.specialization.name }}</small>
+                                    </td>
+                                    <td>{{ appointment.appointment_date.strftime('%d %b %Y') }}</td>
+                                    <td>
+                                        <span class="badge 
+                                                {% if appointment.status == 'completed' %}badge-success
+                                                {% else %}bg-secondary{% endif %}">
+                                            {{ appointment.status|title }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if appointment.status == 'completed' %}
+                                        <a href="{{ url_for('add_review', doctor_id=appointment.doctor.id) }}"
+                                            class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-star me-1"></i>Review
+                                        </a>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
                     {% else %}
-                        <p class="text-muted">No past appointments</p>
+                    <p class="text-muted text-center py-3">No past appointments</p>
                     {% endif %}
                 </div>
             </div>
         </div>
-        
+
+        <!-- Sidebar -->
         <div class="col-md-4">
-            <div class="card shadow-sm mb-4">
-                <div class="card-header bg-info text-white">
-                    <h5 class="mb-0"><i class="fas fa-user"></i> Profile Information</h5>
+            <!-- Profile Information -->
+            <div class="card mb-4">
+                <div class="card-header bg-white"
+                    style="background: linear-gradient(135deg, rgba(0, 191, 165, 0.1), rgba(0, 191, 165, 0.05)) !important;">
+                    <h6 class="mb-0">
+                        <i class="fas fa-user me-2" style="color: var(--accent-teal);"></i>
+                        Profile Information
+                    </h6>
                 </div>
                 <div class="card-body">
-                    <p><strong>Name:</strong> {{ current_user.full_name }}</p>
-                    <p><strong>Email:</strong> {{ current_user.email }}</p>
-                    <p><strong>Phone:</strong> {{ current_user.phone }}</p>
+                    <div class="text-center mb-3">
+                        <div class="doctor-avatar mx-auto" style="width: 80px; height: 80px;">
+                            <i class="fas fa-user" style="font-size: 2rem;"></i>
+                        </div>
+                    </div>
+                    <p class="mb-2">
+                        <strong>Name:</strong><br>
+                        <span class="text-muted">{{ current_user.full_name }}</span>
+                    </p>
+                    <p class="mb-2">
+                        <strong>Email:</strong><br>
+                        <span class="text-muted">{{ current_user.email }}</span>
+                    </p>
+                    <p class="mb-2">
+                        <strong>Phone:</strong><br>
+                        <span class="text-muted">{{ current_user.phone }}</span>
+                    </p>
                     {% if patient.blood_group %}
-                    <p><strong>Blood Group:</strong> {{ patient.blood_group }}</p>
+                    <p class="mb-2">
+                        <strong>Blood Group:</strong><br>
+                        <span class="text-muted">{{ patient.blood_group }}</span>
+                    </p>
                     {% endif %}
                     {% if patient.gender %}
-                    <p><strong>Gender:</strong> {{ patient.gender|title }}</p>
+                    <p class="mb-2">
+                        <strong>Gender:</strong><br>
+                        <span class="text-muted">{{ patient.gender|title }}</span>
+                    </p>
                     {% endif %}
-                    <a href="{{ url_for('patient_profile') }}" class="btn btn-primary btn-sm w-100">Edit Profile</a>
+                    <a href="{{ url_for('patient_profile') }}" class="btn btn-primary w-100 mt-3">
+                        <i class="fas fa-edit me-2"></i>Edit Profile
+                    </a>
                 </div>
             </div>
-            
-            <div class="card shadow-sm">
-                <div class="card-header bg-success text-white">
-                    <h5 class="mb-0"><i class="fas fa-search"></i> Quick Actions</h5>
+
+            <!-- Quick Actions -->
+            <div class="card">
+                <div class="card-header bg-white"
+                    style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(16, 185, 129, 0.05)) !important;">
+                    <h6 class="mb-0">
+                        <i class="fas fa-bolt me-2" style="color: var(--success);"></i>
+                        Quick Actions
+                    </h6>
                 </div>
                 <div class="card-body">
                     <a href="{{ url_for('doctors') }}" class="btn btn-outline-primary w-100 mb-2">
-                        <i class="fas fa-user-md"></i> Find Doctors
+                        <i class="fas fa-user-md me-2"></i>Find Doctors
                     </a>
-                    <a href="{{ url_for('patient_profile') }}" class="btn btn-outline-secondary w-100">
-                        <i class="fas fa-edit"></i> Update Profile
+                    <a href="{{ url_for('ai_triage_assistant') }}" class="btn btn-outline-primary w-100 mb-2">
+                        <i class="fas fa-robot me-2"></i>AI Health Assistant
+                    </a>
+                    <a href="{{ url_for('patient_profile') }}" class="btn btn-outline-primary w-100">
+                        <i class="fas fa-user-edit me-2"></i>Update Profile
                     </a>
                 </div>
             </div>
