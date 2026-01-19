@@ -1,9 +1,15 @@
 import os
 from groq import Groq
 
-# Groq API key
+# Groq API key - made optional to prevent deployment crashes
 GROQ_API_KEY = os.environ.get("GROQ_API_KEY")
-client = Groq(api_key=GROQ_API_KEY)
+
+# Only initialize client if API key is available
+if GROQ_API_KEY:
+    client = Groq(api_key=GROQ_API_KEY)
+else:
+    client = None
+    print("⚠️ WARNING: GROQ_API_KEY not set. AI features will be disabled.")
 
 
 def get_specialization_from_symptoms(symptoms: str) -> str:
@@ -11,6 +17,9 @@ def get_specialization_from_symptoms(symptoms: str) -> str:
     Analyze symptoms and determine which specialization is needed.
     Returns specialization name.
     """
+    if not client:
+        return "General Physician"
+    
     specialization_prompt = f"""Based on these symptoms: "{symptoms}"
 
 Which medical specialization would be most appropriate? Choose ONE from this list:
@@ -49,6 +58,10 @@ def ai_triage_streaming(user_input: str):
     """
     Streaming version using Groq - WITHOUT doctor info in the main response
     """
+    if not client:
+        yield "⚠️ AI features are currently unavailable. Please contact the administrator to set up the GROQ_API_KEY."
+        return
+        
     if not user_input.strip():
         yield "Please describe your symptoms."
         return
