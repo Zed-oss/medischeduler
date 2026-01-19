@@ -1,0 +1,12 @@
+*.md
+.git
+.gitignore
+venv/
+__pycache__/
+*.pyc
+.replit
+replit.md
+.local/
+attached_assets/
+seed_data.py
+verify_doctor.py

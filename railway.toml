@@ -1,0 +1,10 @@
+# Railway Deployment Configuration
+# This file helps Railway auto-detect the service type
+
+[build]
+builder = "NIXPACKS"
+
+[deploy]
+startCommand = "gunicorn app:app --bind 0.0.0.0:$PORT --timeout 600"
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 10
